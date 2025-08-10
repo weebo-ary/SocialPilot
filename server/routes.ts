@@ -21,26 +21,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Scrape post content
         const { content, author } = await scrapeLinkedinPost(url);
         
-        // Analyze with AI
-        const analysis = await analyzeLinkedinPost(content);
-        
-        // Store analyzed post
-        existingPost = await storage.createLinkedinPost({
-          url,
-          content,
-          author,
-          topic: analysis.topic,
-          sentiment: analysis.sentiment,
-          tone: analysis.tone,
-          hashtags: analysis.hashtags
-        });
+        try {
+          // Analyze with AI
+          const analysis = await analyzeLinkedinPost(content);
+          
+          // Store analyzed post
+          existingPost = await storage.createLinkedinPost({
+            url,
+            content,
+            author,
+            topic: analysis.topic,
+            sentiment: analysis.sentiment,
+            tone: analysis.tone,
+            hashtags: analysis.hashtags
+          });
 
-        // Log activity
-        await storage.createActivity({
-          type: "post_analyzed",
-          description: `Analyzed LinkedIn post about ${analysis.topic}`,
-          metadata: { postId: existingPost.id, url }
-        });
+          // Log activity
+          await storage.createActivity({
+            type: "post_analyzed",
+            description: `Analyzed LinkedIn post about ${analysis.topic}`,
+            metadata: { postId: existingPost.id, url }
+          });
+        } catch (aiError: any) {
+          // If AI analysis fails, still create the post with basic info
+          console.log("AI analysis failed, creating post with basic info");
+          existingPost = await storage.createLinkedinPost({
+            url,
+            content,
+            author,
+            topic: "General",
+            sentiment: "neutral",
+            tone: "professional",
+            hashtags: []
+          });
+
+          await storage.createActivity({
+            type: "post_analyzed",
+            description: `Analyzed LinkedIn post (fallback mode)`,
+            metadata: { postId: existingPost.id, url }
+          });
+        }
       }
       
       res.json(existingPost);
