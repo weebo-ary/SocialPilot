@@ -79,12 +79,7 @@ export function CommentGenerator() {
     copyMutation.mutate(content);
   };
 
-  // Auto-generate comments when post is analyzed
-  useState(() => {
-    if (analyzedPost && !comments && !commentsLoading) {
-      generateCommentsMutation.mutate();
-    }
-  });
+  // Comments are automatically generated in analyzeMutation.onSuccess
 
   return (
     <Card id="comments" className="overflow-hidden">
