@@ -179,7 +179,11 @@ export function PostCreator() {
               
               <div>
                 <Label htmlFor="length">Post Length</Label>
-                <Select defaultValue="Medium (150-250 words)" onValueChange={(value) => form.setValue("length", value)}>
+                <Select defaultValue="Medium (150-250 words)" onValueChange={(value) => {
+                  form.setValue("length", value);
+                  // Clear previous generated post when length changes
+                  setGeneratedPost(null);
+                }}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>

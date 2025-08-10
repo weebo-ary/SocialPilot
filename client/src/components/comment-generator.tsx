@@ -19,6 +19,8 @@ export function CommentGenerator() {
     mutationFn: analyzeLinkedinPost,
     onSuccess: (data) => {
       setAnalyzedPost(data);
+      // Automatically generate comments after successful analysis
+      generateCommentsMutation.mutate(data.id);
       queryClient.invalidateQueries({ queryKey: ["/api/activities"] });
       toast({
         title: "Post Analyzed",
@@ -40,7 +42,7 @@ export function CommentGenerator() {
   });
 
   const generateCommentsMutation = useMutation({
-    mutationFn: () => generateComments(analyzedPost.id),
+    mutationFn: (postId: string) => generateComments(postId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts", analyzedPost?.id, "comments"] });
       queryClient.invalidateQueries({ queryKey: ["/api/activities"] });
