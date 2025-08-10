@@ -38,7 +38,9 @@ export function CommentGenerator() {
 
   const { data: comments, isLoading: commentsLoading } = useQuery({
     queryKey: ["/api/posts", analyzedPost?.id, "comments"],
+    queryFn: () => fetch(`/api/posts/${analyzedPost?.id}/comments`).then(res => res.json()),
     enabled: !!analyzedPost?.id,
+    refetchOnMount: true,
   });
 
   const generateCommentsMutation = useMutation({

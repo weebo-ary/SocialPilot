@@ -70,6 +70,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get existing comments for a post
+  app.get("/api/posts/:postId/comments", async (req, res) => {
+    try {
+      const { postId } = req.params;
+      
+      const post = await storage.getLinkedinPost(postId);
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+
+      const existingComments = await storage.getGeneratedCommentsByPostId(postId);
+      res.json(existingComments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ message: "Failed to fetch comments: " + (error as Error).message });
+    }
+  });
+
   // Generate comments for a post
   app.post("/api/posts/:postId/comments", async (req, res) => {
     try {

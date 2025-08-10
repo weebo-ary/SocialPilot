@@ -10,6 +10,11 @@ export async function generateComments(postId: string) {
   return response.json();
 }
 
+export async function getGeneratedComments(postId: string) {
+  const response = await apiRequest("GET", `/api/posts/${postId}/comments`);
+  return response.json();
+}
+
 export async function generatePost(postData: any) {
   const response = await apiRequest("POST", "/api/posts/generate", postData);
   return response.json();
