@@ -85,26 +85,109 @@ Please create 3 different comment variations that would generate meaningful enga
   } catch (error: any) {
     console.error("Error generating comments:", error);
     
-    // If OpenAI API is unavailable, provide fallback comments
+    // If OpenAI API is unavailable, provide contextual fallback comments
     if (error.message.includes('429') || error.message.includes('quota')) {
-      console.log("OpenAI quota exceeded, providing fallback comments");
-      return [
-        {
-          content: "Great work! The combination of motion design and UX creates such engaging user experiences. What tools did you use for the 3D elements?",
-          tone: "curious",
-          engagementScore: 85
-        },
-        {
-          content: "This is exactly the kind of innovative approach the industry needs! The intersection of #MotionDesign and #UIUX is where the magic happens ✨",
-          tone: "supportive", 
-          engagementScore: 90
-        },
-        {
-          content: "Impressive showcase! Motion graphics really do elevate the user experience. Would love to see a case study on your design process 🎨",
-          tone: "professional",
-          engagementScore: 80
-        }
-      ];
+      console.log("OpenAI quota exceeded, providing contextual fallback comments");
+      
+      // Generate contextual comments based on post content and analysis
+      const topic = postAnalysis.topic || 'this topic';
+      const sentiment = postAnalysis.sentiment || 'positive';
+      const tone = postAnalysis.tone || 'professional';
+      
+      // Extract key themes from post content
+      const isDesignRelated = postContent.toLowerCase().includes('design') || 
+                             postContent.toLowerCase().includes('ui') || 
+                             postContent.toLowerCase().includes('ux') ||
+                             postContent.toLowerCase().includes('motion');
+      
+      const isTechRelated = postContent.toLowerCase().includes('technology') || 
+                           postContent.toLowerCase().includes('tech') ||
+                           postContent.toLowerCase().includes('innovation') ||
+                           postContent.toLowerCase().includes('digital');
+      
+      const isCareerRelated = postContent.toLowerCase().includes('career') || 
+                             postContent.toLowerCase().includes('growth') ||
+                             postContent.toLowerCase().includes('professional') ||
+                             postContent.toLowerCase().includes('journey');
+      
+      let fallbackComments = [];
+      
+      if (isDesignRelated) {
+        fallbackComments = [
+          {
+            content: `Great work! The combination of design elements you've shared creates such engaging experiences. What tools did you use for this project?`,
+            tone: "curious",
+            engagementScore: 85
+          },
+          {
+            content: `This is exactly the kind of innovative approach the design industry needs! The intersection of creativity and functionality is where the magic happens ✨`,
+            tone: "supportive",
+            engagementScore: 90
+          },
+          {
+            content: `Impressive showcase! Your design work really demonstrates the power of thoughtful visual storytelling. Would love to see more of your process 🎨`,
+            tone: "professional", 
+            engagementScore: 80
+          }
+        ];
+      } else if (isTechRelated) {
+        fallbackComments = [
+          {
+            content: `Fascinating insights! Technology continues to reshape how we work and think. What's been your experience implementing these innovations?`,
+            tone: "curious",
+            engagementScore: 85
+          },
+          {
+            content: `This perfectly captures the current tech landscape! Innovation like this is exactly what drives our industry forward 🚀`,
+            tone: "supportive",
+            engagementScore: 88
+          },
+          {
+            content: `Excellent perspective on technology trends. Your insights align with what we're seeing across the industry. Thanks for sharing!`,
+            tone: "professional",
+            engagementScore: 82
+          }
+        ];
+      } else if (isCareerRelated) {
+        fallbackComments = [
+          {
+            content: `Thanks for sharing your professional journey! What advice would you give to someone just starting in this field?`,
+            tone: "curious", 
+            engagementScore: 87
+          },
+          {
+            content: `Your growth story is truly inspiring! It's amazing to see how dedication and continuous learning pay off. Keep crushing it! 💪`,
+            tone: "supportive",
+            engagementScore: 92
+          },
+          {
+            content: `Valuable insights on professional development. Your experience highlights the importance of strategic career planning. Well said!`,
+            tone: "professional",
+            engagementScore: 84
+          }
+        ];
+      } else {
+        // Generic but contextual comments based on sentiment and topic
+        fallbackComments = [
+          {
+            content: `Great insights on ${topic.toLowerCase()}! What's been the most surprising aspect of working in this area?`,
+            tone: "curious",
+            engagementScore: 85
+          },
+          {
+            content: `This ${sentiment === 'positive' ? 'perfectly captures' : 'thoughtfully addresses'} the current landscape! Thanks for sharing your perspective 🌟`,
+            tone: "supportive",
+            engagementScore: 88
+          },
+          {
+            content: `Excellent points about ${topic.toLowerCase()}. Your ${tone} approach to this subject really resonates. Looking forward to more insights!`,
+            tone: "professional",
+            engagementScore: 83
+          }
+        ];
+      }
+      
+      return fallbackComments;
     }
     
     throw new Error("Failed to generate comments: " + error.message);
@@ -165,7 +248,52 @@ Please create a compelling post that would perform well on LinkedIn.`,
       content: result.content || "",
       hashtags: result.hashtags || []
     };
-  } catch (error) {
-    throw new Error("Failed to generate LinkedIn post: " + (error as Error).message);
+  } catch (error: any) {
+    console.error("Error generating post:", error);
+    
+    // If OpenAI API is unavailable, provide fallback post generation
+    if (error.message.includes('429') || error.message.includes('quota')) {
+      console.log("OpenAI quota exceeded, providing fallback post generation");
+      
+      const fallbackHashtags = params.includeTrendingHashtags && params.trendingHashtags 
+        ? params.trendingHashtags.slice(0, 5)
+        : [`#${params.niche.replace(/\s+/g, '')}`, '#LinkedIn', '#Professional', '#Growth', '#Innovation'];
+
+      const emojiMap: { [key: string]: string } = {
+        'Technology': '💻 🚀 ⚡',
+        'Marketing': '📈 🎯 💡',
+        'Design': '🎨 ✨ 🔥',
+        'Business': '💼 📊 🌟',
+        'Education': '📚 🎓 💡',
+        'Healthcare': '🏥 💊 ❤️',
+        'Finance': '💰 📈 🏦',
+        'Sales': '📈 🤝 💼'
+      };
+
+      const emojis = params.includeEmojis ? (emojiMap[params.niche] || '✨ 🚀 💡') : '';
+      
+      const fallbackContent = `${emojis} Exciting developments in ${params.niche.toLowerCase()}! 
+
+Just completed an amazing project that showcases the latest trends in ${params.topic.toLowerCase()}. The experience reinforced my belief in the power of innovation and continuous learning.
+
+Key insights from this journey:
+• ${params.niche} is evolving rapidly with new opportunities
+• Collaboration and creativity drive the best results  
+• Staying curious and adaptable is essential for growth
+• Every challenge is a chance to learn something new
+
+Looking forward to sharing more insights and connecting with fellow professionals who are passionate about ${params.niche.toLowerCase()}.
+
+What trends are you seeing in your field? I'd love to hear your thoughts!
+
+${fallbackHashtags.join(' ')}`;
+
+      return {
+        content: fallbackContent,
+        hashtags: fallbackHashtags
+      };
+    }
+    
+    throw new Error("Failed to generate LinkedIn post: " + error.message);
   }
 }

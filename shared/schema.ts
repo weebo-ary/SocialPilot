@@ -75,8 +75,9 @@ export const insertGeneratedPostSchema = createInsertSchema(generatedPosts).pick
   tone: true,
   length: true,
   topic: true,
-  includeEmojis: true,
-  includeTrendingHashtags: true,
+}).extend({
+  includeEmojis: z.union([z.boolean(), z.string()]).transform(val => typeof val === 'boolean' ? val.toString() : val),
+  includeTrendingHashtags: z.union([z.boolean(), z.string()]).transform(val => typeof val === 'boolean' ? val.toString() : val),
 });
 
 export const insertGeneratedCommentSchema = createInsertSchema(generatedComments).pick({
